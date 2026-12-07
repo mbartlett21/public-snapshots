@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrome crash repro</title>
+</head>
+<body>
+<p>Type or backspace in the box using Unexpected Keyboard. The tab crashes.</p>
+<input id="search" type="search" value="dead while">
+<script>
+document.getElementById('search').addEventListener('input', e => {
+    // change the url as the user types
+    history.replaceState({}, '', '?q=' + encodeURIComponent(e.target.value));
+});
+</script>
+</body>
+</html>
