@@ -7,20 +7,31 @@
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ channel: 'chromium' }) // full Chromium; the headless shell doesn't crash;
+  console.log("started browser");
   const page = await browser.newPage();
+  console.log("started new page");
   page.on('crash', () => console.log('RENDERER CRASHED'));
   await page.goto(process.argv[2] || 'http://127.0.0.1:8766/index.html');
+  console.log("loaded page");
   await page.focus('#search');
+  console.log("focussed input");
   await page.evaluate(() => { const s = document.getElementById('search'); s.setSelectionRange(s.value.length, s.value.length); });
+  console.log("selected input");
   const cdp = await page.context().newCDPSession(page);
+  console.log("opened cdp session");
   const old = Date.now() / 1000 - 10; // 10 s ago, before the page loaded
   const key = { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, timestamp: old };
   try {
     await cdp.send('Input.dispatchKeyEvent', { ...key, type: 'rawKeyDown' });
+    console.log("sent keydown");
     await cdp.send('Input.dispatchKeyEvent', { ...key, type: 'keyUp' });
+    console.log("sent keyup");
     await new Promise(r => setTimeout(r, 1500));
+    console.log("waited timeout");
     await page.evaluate(() => 1);
     console.log('no crash');
-  } catch (e) {}
+  } catch (e) {
+    console.log("had error", e);
+  }
   process.exit(0);
 })();
